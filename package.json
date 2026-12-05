@@ -48,12 +48,34 @@
         "icon": "$(file-symlink-file)"
       },
       {
+        "command": "dotfiles.applyFile",
+        "title": "Apply File to Disk",
+        "category": "dotfiles",
+        "icon": "$(file-symlink-file)",
+        "enablement": "dotfiles.unapplied"
+      },
+      {
         "command": "dotfiles.browse",
         "title": "Browse Files",
         "category": "dotfiles",
         "icon": "$(file-directory)"
       }
     ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "dotfiles.applyFile",
+          "when": "resourceScheme == dotfiles && dotfiles.unapplied",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "dotfiles.applyFile",
+          "when": "dotfiles.unapplied"
+        }
+      ]
+    },
     "configuration": {
       "title": "dotfiles",
       "properties": {
