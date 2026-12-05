@@ -5,7 +5,7 @@ export const scheme = "dotfiles";
 
 type Files = { [key: string]: string; };
 
-const keyOf = (uri: vscode.Uri) => uri.path.replace(/^\/+/, "").replace(/\/+$/, "");
+export const keyOf = (uri: vscode.Uri) => uri.path.replace(/^\/+/, "").replace(/\/+$/, "");
 
 // Own-property check: `in` would also match Object.prototype members such as
 // "constructor" or "toString".

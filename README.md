@@ -2,7 +2,7 @@
 
 Configure dotfiles from your VS Code settings so they're always available.
 
-Run **dotfiles: Apply Config** from the command palette to write files to disk as defined in config (`dotfiles.files`).
+Run **dotfiles: Apply All Files to Disk** from the command palette to write files to disk as defined in config (`dotfiles.files`).
 
 If `dotfiles.autoUpdate` is enabled, automatically apply config from settings to files on workbench open, and write changes to settings when saving a file in the editor that matches a file defined in `dotfiles.files`.
 
