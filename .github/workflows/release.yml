@@ -35,16 +35,16 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TAG: ${{ needs.tag.outputs.tag || github.ref_name }}
-      GH_TOKEN: ${{ github.token }}
       # Only whether the Open VSX token is set, for the step's `if`: a step's own env and the
-      # secrets context aren't available there. The tokens themselves are set on the publish
-      # steps only, so install scripts, tests and packaging never see them.
+      # secrets context aren't available there. The tokens (GH_TOKEN and the publish tokens) are
+      # set only on the steps that use them, so install scripts, tests and packaging never see them.
       HAS_OVSX_PAT: ${{ secrets.OVSX_PAT != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.tag.outputs.tag || github.ref_name }}
           fetch-depth: 0
+          persist-credentials: false # nothing here pushes, and later steps shouldn't be able to read the token
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -55,10 +55,14 @@ jobs:
       - run: npm ci
       - run: xvfb-run -a npm test
       - name: Generate release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$TAG" --jq .body >"$RUNNER_TEMP/notes.md"
       # CHANGELOG.md is never committed; it ships only inside the .vsix,
       # where the Marketplace renders it as the extension's changelog tab.
       - name: Generate CHANGELOG.md
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           {
             echo "# Changelog"
@@ -82,4 +86,6 @@ jobs:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: npx ovsx publish *.vsix
       - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: gh release create "$TAG" --notes-file "$RUNNER_TEMP/notes.md" *.vsix
