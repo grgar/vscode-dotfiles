@@ -43,7 +43,10 @@
     "commands": [
       {
         "command": "dotfiles.apply",
-        "title": "Apply Config",
+        "title": {
+          "value": "Apply All Files to Disk",
+          "original": "Apply Config"
+        },
         "category": "dotfiles",
         "icon": "$(file-symlink-file)"
       },
