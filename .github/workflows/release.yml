@@ -1,3 +1,6 @@
+# How to release (draft a GitHub release first, then publish it): see
+# https://github.com/grgar/vscode-template#releasing
+
 name: Release
 
 on:
@@ -54,10 +57,20 @@ jobs:
       - run: npm install -g npm@12
       - run: npm ci
       - run: xvfb-run -a npm test
-      - name: Generate release notes
+      # The release (draft or published) for this tag must already exist: its body is the
+      # changelog entry for this version. Never generate notes; fail before anything is published.
+      - name: Read release notes from existing GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$TAG" --jq .body >"$RUNNER_TEMP/notes.md"
+        run: |
+          # Listing (unlike `gh release view`) includes drafts, which the token can see with contents: write.
+          release=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq '.[] | select(.tag_name == env.TAG) | @json' | head -n1)
+          if [ -z "$release" ]; then
+            echo "::error::No GitHub release (draft or published) exists for $TAG. Create one first, with the notes to use as the changelog."
+            exit 1
+          fi
+          jq -r '.body // ""' <<<"$release" >"$RUNNER_TEMP/notes.md"
       # CHANGELOG.md is never committed; it ships only inside the .vsix,
       # where the Marketplace renders it as the extension's changelog tab.
       - name: Generate CHANGELOG.md
@@ -85,7 +98,7 @@ jobs:
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: npx ovsx publish *.vsix
-      - name: Create GitHub release
+      - name: Attach .vsix to GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$TAG" --notes-file "$RUNNER_TEMP/notes.md" *.vsix
+        run: gh release upload "$TAG" *.vsix --clobber
