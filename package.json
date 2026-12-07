@@ -120,12 +120,11 @@
     "@types/mocha": "^10.0.6",
     "@types/node": "18.x",
     "@types/vscode": "^1.74.0",
-    "@typescript-eslint/eslint-plugin": "^8.62.0",
-    "@typescript-eslint/parser": "^8.62.0",
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.0",
     "eslint": "^10.6.0",
-    "typescript": "^5.3.3"
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
   }
 }

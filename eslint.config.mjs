@@ -1,15 +1,10 @@
-import tsParser from '@typescript-eslint/parser';
-import tsPlugin from '@typescript-eslint/eslint-plugin';
+import tseslint from 'typescript-eslint';
 
-export default [
+export default tseslint.config(
 	{ ignores: ['out', 'dist', '**/*.d.ts'] },
 	{
 		files: ['**/*.ts'],
-		languageOptions: {
-			parser: tsParser,
-			parserOptions: { ecmaVersion: 6, sourceType: 'module' },
-		},
-		plugins: { '@typescript-eslint': tsPlugin },
+		extends: [tseslint.configs.base],
 		rules: {
 			'@typescript-eslint/naming-convention': [
 				'warn',
@@ -21,4 +16,4 @@ export default [
 			semi: 'warn',
 		},
 	},
-];
+);
